@@ -16,3 +16,12 @@ Finished and obsolete items moved out of TODO.md.
 - [x] The Dockerfile is never exercised by PR CI (2026-10-24: done)
   Done 2026-10-24 (#140/#144 hardening): `build.yml` has a `docker` job that builds the image and
   smoke-tests it on every PR, and the runner user is now in the `nodejs` group.
+- [x] **Move `shadcn` to devDependencies (cuts a recurring class of CVE alerts)** (2026-12-22: done in #94, which removed `shadcn` from `package.json`)
+  `dns-manager/package.json` lists `shadcn` under `dependencies`, so the scaffolding CLI's
+  entire subtree lands in the **production** dependency graph: `express`, `hono`, `fast-uri`,
+  `body-parser`, `@modelcontextprotocol/sdk`, `jose`, `cors`, `@ts-morph/common`.
+  - Those packages are why `hono`/`fast-uri`/`body-parser` advisories keep appearing against a
+    Next.js frontend that never serves HTTP itself — they are not runtime dependencies of the app.
+  - `npm run build` (`next build`) does not invoke `shadcn`; it is only run ad hoc to add components.
+  - Moving it to `devDependencies` should shrink the `output: "standalone"` bundle and stop most
+    future transitive alerts at the source. Verify `next build` and `shadcn add` still work after.
