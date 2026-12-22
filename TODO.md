@@ -22,16 +22,6 @@ Follow-ups and ideas for future work.
   `Get-DnsServerQueryResolutionPolicy`'s `Criteria`/`Content`) in the importer's
   `{ type, operator, values }` shape. Found while fixing #142 (2026-10-24).
 
-- [ ] **Move `shadcn` to devDependencies (cuts a recurring class of CVE alerts)**
-  `dns-manager/package.json` lists `shadcn` under `dependencies`, so the scaffolding CLI's
-  entire subtree lands in the **production** dependency graph: `express`, `hono`, `fast-uri`,
-  `body-parser`, `@modelcontextprotocol/sdk`, `jose`, `cors`, `@ts-morph/common`.
-  - Those packages are why `hono`/`fast-uri`/`body-parser` advisories keep appearing against a
-    Next.js frontend that never serves HTTP itself — they are not runtime dependencies of the app.
-  - `npm run build` (`next build`) does not invoke `shadcn`; it is only run ad hoc to add components.
-  - Moving it to `devDependencies` should shrink the `output: "standalone"` bundle and stop most
-    future transitive alerts at the source. Verify `next build` and `shadcn add` still work after.
-
 ### Dependency debt deferred from the 2026-07 security sweep
 
 - [ ] **`eslint` 9 → 10** (PR #57): blocked upstream. `eslint-config-next` 16.2.x crashes under
